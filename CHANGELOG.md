@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.18.7
+
+### Patch Changes
+
+- [#332](https://github.com/KonnorRogers/rhino-editor/pull/332) [`12f3f18`](https://github.com/KonnorRogers/rhino-editor/commit/12f3f1807ecbd6690d27582db4cec86ec81e64ae) Thanks [@bjhess](https://github.com/bjhess)! - Fix adding an attachment when the selection starts the document. After select all, or with the first node selected (such as an opening horizontal rule), adding a file from the toolbar, pasting one, or calling `setAttachment` threw `RangeError: Position -1 out of range` and added nothing. The attachment now replaces the selection, as it already does for any other selection.
+
+## 0.18.6
+
+### Patch Changes
+
+- [#330](https://github.com/KonnorRogers/rhino-editor/pull/330) [`38d6536`](https://github.com/KonnorRogers/rhino-editor/commit/38d65361b4d3bf0a630a360650709b00d78e6840) Thanks [@bjhess](https://github.com/bjhess)! - Stop re-requesting uploaded attachment images while editing. Typing in a caption, moving the caret, clicking an image, or changing its alt text no longer rebuilds its `<img>`, and the editor's internal HTML serialization no longer creates `<img>` elements in the page's document, so the image URL isn't fetched again.
+
+  The attachment node view is now kept when an uploaded attachment's attributes change, instead of being rebuilt. If you extend `Attachment` and wrap its node view to style the figure from node attributes, apply those styles again in your view's `update()` after the parent's `update()` returns `true`. If your wrapper defines `ignoreMutation`, call the parent's `ignoreMutation` too.
+
+## 0.18.5
+
+### Patch Changes
+
+- [#327](https://github.com/KonnorRogers/rhino-editor/pull/327) [`a800eb5`](https://github.com/KonnorRogers/rhino-editor/commit/a800eb58be76c526332216f2a58e75b733d5b1d0) Thanks [@bjhess](https://github.com/bjhess)! - Clear `rhino.editor` when the element disconnects. Previously, an update queued before removal (for example by the blur fired during a Turbo navigation) could render the toolbar against the destroyed editor, which throws `Cannot read properties of null (reading 'commands')` on `@tiptap/core` 3.24+ when `rhinoLink` is `false`. Code that reads `rhino.editor` after the element is removed now gets `null` instead of a destroyed editor.
+
+## 0.18.4
+
+### Patch Changes
+
+- [#324](https://github.com/KonnorRogers/rhino-editor/pull/324) [`03af654`](https://github.com/KonnorRogers/rhino-editor/commit/03af654bbc7c63f41cd57b8ed6ac7c520b630a88) Thanks [@ajaynomics](https://github.com/ajaynomics)! - Fix the accessible label and disabled state in the image alt text dialog (#316)
+
+## 0.18.3
+
+### Patch Changes
+
+- [#321](https://github.com/KonnorRogers/rhino-editor/pull/321) [`a9a9717`](https://github.com/KonnorRogers/rhino-editor/commit/a9a9717e3e0a2a5f194d8deb27b7cf8964bebe0c) Thanks [@williamjaackson](https://github.com/williamjaackson)! - Fix single line empty paragraphs doubling on save/reload (#320)
+
+## 0.18.2
+
+### Patch Changes
+
+- [`c9d1de2`](https://github.com/KonnorRogers/rhino-editor/commit/c9d1de203d327840d2bce173db05c458d17a1b44) Thanks [@KonnorRogers](https://github.com/KonnorRogers)! - Fix tooltips for keyboard shortcuts being out of sync with TipTap
+
+- [#317](https://github.com/KonnorRogers/rhino-editor/pull/317) [`1c68e69`](https://github.com/KonnorRogers/rhino-editor/commit/1c68e698bb3080551c09d556530f780df8a78a8e) Thanks [@mlettini](https://github.com/mlettini)! - Allow `preserveSignificantWhiteSpaceForElement` to apply to all `p` tags, not just top level p tags.
+
 ## 0.18.1
 
 ### Patch Changes

@@ -1,4 +1,5 @@
 import { BaseElement } from "../../internal/elements/base-element.js";
+import { getInertDocument } from "../../internal/inert-document.js";
 import { AnyExtension, Content, Editor, EditorOptions } from "@tiptap/core";
 import { tipTapCoreStyles } from "../styles/tip-tap-core-styles.js";
 // https://tiptap.dev/api/extensions/starter-kit#included-extensions
@@ -279,7 +280,7 @@ export class TipTapEditorBase extends BaseElement {
 
     tempScript.append(domFragment);
 
-    tempScript.querySelectorAll(":scope > p").forEach((p) => {
+    tempScript.querySelectorAll(":scope p").forEach((p) => {
       preserveSignificantWhiteSpaceForElement(p);
     });
 
@@ -492,6 +493,7 @@ export class TipTapEditorBase extends BaseElement {
     super.disconnectedCallback();
 
     this.editor?.destroy();
+    this.editor = null;
     this.hasInitialized = false;
     this.__initializationPromise__ = null;
     this.__initializationResolver__ = null;
@@ -898,10 +900,15 @@ export class TipTapEditorBase extends BaseElement {
         el.insertAdjacentText("beforeend", " · ");
       });
 
-    // Be a little more cautious with this. Only remove `<br>` not injected by ProseMirror.
-    doc
-      .querySelectorAll(":scope > p > br:not(.ProseMirror-trailingBreak)")
-      .forEach((el) => el.remove());
+    // Remove <br> from empty paragraphs in saved HTML. These are added by
+    // preserveSignificantWhiteSpaceForElement() to prevent Nokogiri from
+    // stripping empty paragraphs, but TipTap's HardBreak extension would
+    // interpret them as real line breaks, growing spacing on each reload.
+    doc.querySelectorAll("p").forEach((p) => {
+      if (p.textContent?.trim() === "" && p.querySelector("br")) {
+        p.querySelectorAll("br").forEach((br) => br.remove());
+      }
+    });
 
     const body = doc.querySelector("body");
 
@@ -1027,7 +1034,8 @@ export class TipTapEditorBase extends BaseElement {
       return "";
     }
 
-    const tempScript = document.createElement("div");
+    const inertDocument = getInertDocument();
+    const tempScript = inertDocument.createElement("div");
 
     const doc = editor.view.state.doc;
     const schema = editor.schema;
@@ -1035,11 +1043,12 @@ export class TipTapEditorBase extends BaseElement {
     // Serialize the fragment to a DOM fragment
     const domFragment = DOMSerializer.fromSchema(schema).serializeFragment(
       doc.content,
+      { document: inertDocument },
     );
 
     tempScript.append(domFragment);
 
-    tempScript.querySelectorAll(":scope > p").forEach((p) => {
+    tempScript.querySelectorAll(":scope p").forEach((p) => {
       preserveSignificantWhiteSpaceForElement(p);
     });
 
